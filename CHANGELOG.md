@@ -1,8 +1,16 @@
 # Changelog
 
+## [6.8.2](https://github.com/brsynth/rpviz/tree/6.8.2) (2026-11-28)
+
+[Full Changelog](https://github.com/brsynth/rpviz/compare/6.8.1...6.8.2)
+
 ## [6.8.1](https://github.com/brsynth/rpviz/tree/6.8.1) (2026-07-02)
 
 [Full Changelog](https://github.com/brsynth/rpviz/compare/6.8.0...6.8.1)
+
+**Merged pull requests:**
+
+- Maintrigger [\#2](https://github.com/brsynth/rpviz/pull/2) ([breakthewall](https://github.com/breakthewall))
 
 ## [6.8.0](https://github.com/brsynth/rpviz/tree/6.8.0) (2026-07-02)
 
