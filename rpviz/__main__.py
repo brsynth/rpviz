@@ -1,25 +1,21 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
 """CLI for generating the JSON file expected by the pathway visualiser."""
 
 __author__ = "Thomas Duigou"
 __license__ = "MIT"
 
 
-import os
-import sys
+import argparse
 import json
 import logging
+import os
+import sys
 import tarfile
-import argparse
 import tempfile
-
 from pathlib import Path
 
 from rpviz.utils import (
-    annotate_cofactors,
     annotate_chemical_svg,
+    annotate_cofactors,
     get_autonomous_html,
     parse_all_pathways,
 )
@@ -92,7 +88,7 @@ def __run(args):
     if not os.path.isfile(args.output_folder):
         try:
             os.makedirs(args.output_folder, exist_ok=True)
-        except IOError as e:
+        except OSError as e:
             raise e
 
     # Both folder and tar file are valid inputs

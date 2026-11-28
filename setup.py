@@ -1,6 +1,6 @@
-# coding: utf-8
-from setuptools import setup, find_packages
 from os import path as os_path
+
+from setuptools import find_packages, setup
 
 ## INFOS ##
 package = "rpviz"
