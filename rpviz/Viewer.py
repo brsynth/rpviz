@@ -1,20 +1,17 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
 """Handle html generation."""
 
 __author__ = "Thomas Duigou"
 __license__ = "MIT"
 
 
-import pandas
-from shutil import copytree
 from pathlib import Path
+from shutil import copytree
 
+import pandas
 from bs4 import BeautifulSoup
 
 
-class Viewer(object):
+class Viewer:
     """Viewer factory."""
 
     def __init__(self, out_folder="viewer"):

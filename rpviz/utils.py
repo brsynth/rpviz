@@ -1,20 +1,18 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
-
 """Utility methods to build rpviz html pages."""
 
 __author__ = "Thomas Duigou"
 __license__ = "MIT"
 
-import os
 import csv
 import logging
-from typing import Dict, Union
+import os
+from pathlib import Path
+from typing import Optional
 
-from rplibs import rpSBML, rpPathway
-from rplibs.rpReaction import rpReaction
-from rplibs.rpCompound import rpCompound
+from rplibs import rpPathway, rpSBML
 from rplibs.cobra_format import uncobraize
+from rplibs.rpCompound import rpCompound
+from rplibs.rpReaction import rpReaction
 
 DEBUG = True
 
@@ -62,14 +60,12 @@ def _specie_is_target_old(specie_id: str) -> bool:
     :return: true if it is a target, otherwise false
     :rtype: bool
     """
-    if specie_id.startswith("TARGET_"):
-        return True
-    return False
+    return bool(specie_id.startswith("TARGET_"))
 
 
 def _specie_is_intermediate_old(
     specie_id: str,
-    specie_dict: dict = None,
+    specie_dict: Optional[dict] = None,
 ) -> bool:
     """Detect is a specie should be considered as an intermediate compound.
 
@@ -82,14 +78,12 @@ def _specie_is_intermediate_old(
     :return: true if it is, otherwise false
     :rtype: bool
     """
-    if specie_id.startswith("CMPD_"):
-        return True
-    return False
+    return bool(specie_id.startswith("CMPD_"))
 
 
 def _specie_is_sink_old(
     specie_id: str,
-    specie_dict: dict = None,
+    specie_dict: Optional[dict] = None,
 ) -> bool:
     """Detect is a specie should be considered as a sink
 
@@ -102,11 +96,10 @@ def _specie_is_sink_old(
     :return: true if it is, otherwise false
     :rtype: bool
     """
-    if not _specie_is_target_old(specie_id) and not _specie_is_intermediate_old(
-        specie_id
-    ):
-        return True
-    return False
+    return bool(
+        not _specie_is_target_old(specie_id)
+        and not _specie_is_intermediate_old(specie_id)
+    )
 
 
 def _get_pathway_score(rp_pathway: rpPathway) -> dict:
@@ -115,7 +108,6 @@ def _get_pathway_score(rp_pathway: rpPathway) -> dict:
     for rxn in rp_pathway.get_reactions_ids():
         rscores.append(rp_pathway.get_reaction(rxn).get_rule_score())
     rscore = sum(rscores) / len(rscores)
-    #
     scores = {
         "rule_score": rscore,
         "steps": rp_pathway.get_nb_reactions(),
@@ -139,14 +131,14 @@ def _get_pathway_global_score(rp_pathway: rpPathway) -> dict:
     return rp_pathway.get_global_score()
 
 
-def _get_pathway_thermo(pathway_dict: dict) -> Union[float, None]:
+def _get_pathway_thermo(pathway_dict: dict) -> float | None:
     try:
         return pathway_dict["brsynth"]["dfg_prime_m"]["value"]
     except KeyError:
         return None
 
 
-def _get_pathway_fba(pathway_dict: dict) -> Union[float, None]:
+def _get_pathway_fba(pathway_dict: dict) -> float | None:
     try:
         return pathway_dict["brsynth"]["fba_obj_fraction"]["value"]
     except KeyError:
@@ -184,13 +176,9 @@ def _get_reaction_node_id(rxn: rpReaction) -> str:
 
 
 def _rxn_has_smiles(rxn: rpReaction) -> bool:
-    if (
-        (rxn.get_smiles() is None)
-        or (rxn.get_smiles() == ">>")
-        or (rxn.get_smiles() == "")
-    ):
-        return False
-    return True
+    return not (
+        rxn.get_smiles() is None or rxn.get_smiles() == ">>" or rxn.get_smiles() == ""
+    )
 
 
 def _get_reaction_ecs(rxn_dict: dict) -> list:
@@ -200,7 +188,7 @@ def _get_reaction_ecs(rxn_dict: dict) -> list:
         return []
 
 
-def _get_reaction_thermo(rxn_dict: dict) -> Union[float, None]:
+def _get_reaction_thermo(rxn_dict: dict) -> float | None:
     if "dfG_prime_m" in rxn_dict["brsynth"]:
         return rxn_dict["brsynth"]["dfG_prime_m"]
     else:
@@ -227,7 +215,7 @@ def _get_reaction_labels(rxn: rpReaction) -> list:
         ]
 
 
-def _get_reaction_smiles_old(rxn_dict: dict) -> Union[str, None]:
+def _get_reaction_smiles_old(rxn_dict: dict) -> str | None:
     if (
         "smiles" in rxn_dict["brsynth"]
         and rxn_dict["brsynth"]["smiles"] is not None
@@ -296,14 +284,14 @@ def _get_reaction_xlinks(rxn: rpReaction) -> list:
     return xlinks
 
 
-def _get_reaction_rule_score(rxn_dict: dict) -> Union[float, None]:
+def _get_reaction_rule_score(rxn_dict: dict) -> float | None:
     try:
         return round(rxn_dict["brsynth"]["rule_score"], 3)
     except KeyError:
         return None
 
 
-def _get_specie_node_id_old(specie_dict: dict, specie_id: str = None) -> str:
+def _get_specie_node_id_old(specie_dict: dict, specie_id: Optional[str] = None) -> str:
     """Return a useful ID for the specie node.
 
     A compound/specie node could be shared between several pathways,
@@ -329,21 +317,21 @@ def _get_specie_node_id_old(specie_dict: dict, specie_id: str = None) -> str:
         raise NotImplementedError("Could not assign a valid id")
 
 
-def _get_specie_inchikey(specie_dict: dict) -> Union[str, None]:
+def _get_specie_inchikey(specie_dict: dict) -> str | None:
     try:
         return specie_dict["brsynth"]["inchikey"]
     except KeyError:
         return None
 
 
-def _get_specie_smiles(specie_dict: dict) -> Union[str, None]:
+def _get_specie_smiles(specie_dict: dict) -> str | None:
     try:
         return specie_dict["brsynth"]["smiles"]
     except KeyError:
         return None
 
 
-def _get_specie_inchi(specie_dict: dict) -> Union[str, None]:
+def _get_specie_inchi(specie_dict: dict) -> str | None:
     try:
         return specie_dict["brsynth"]["inchi"]
     except KeyError:
@@ -394,7 +382,7 @@ def _get_specie_xlinks(cmpd: rpCompound) -> dict:
 
 def _nodes_seem_equal(node1: dict, node2: dict) -> bool:
     # Few basic checks
-    if (
+    return bool(
         node1["id"] == node2["id"]
         and node1["type"] == node2["type"]
         and node1["label"] == node2["label"]
@@ -403,24 +391,20 @@ def _nodes_seem_equal(node1: dict, node2: dict) -> bool:
         and node1["inchikey"] == node2["inchikey"]
         and node1["rsmiles"] == node2["rsmiles"]
         and node1["rule_ids"] == node2["rule_ids"]
-    ):
-        return True
-    return False
+    )
 
 
 def _edge_seem_equal(edge1: dict, edge2: dict) -> bool:
-    if (
+    return bool(
         edge1["id"] == edge2["id"]
         and edge1["source"] == edge2["source"]
         and edge1["target"] == edge2["target"]
-    ):
-        return True
-    return False
+    )
 
 
 def _merge_nodes(node1: dict, node2: dict) -> dict:
     node3 = {}
-    for key in node1.keys():
+    for key in node1:
         # Only node 1 has a value
         if node1[key] is None:
             value = node2[key]
@@ -463,9 +447,9 @@ def _merge_nodes(node1: dict, node2: dict) -> dict:
 
 def _merge_edges(edge1: dict, edge2: dict) -> dict:
     edge3 = {}
-    for key in edge1.keys():
+    for key in edge1:
         if key == "path_ids":
-            value = sorted(list(set(edge1[key] + edge2[key])))
+            value = sorted(set(edge1[key] + edge2[key]))
         else:
             value = edge1[key]
         edge3[key] = value
@@ -695,7 +679,7 @@ def parse_all_pathways(input_files: list) -> tuple:
     return network, pathways_info_ordered
 
 
-def annotate_cofactors(network: Dict, cofactor_file: str) -> Dict:
+def annotate_cofactors(network: dict, cofactor_file: str) -> dict:
     """Annotate cofactors based on structures listed in the cofactor file.
 
     Parameters
@@ -755,7 +739,7 @@ def annotate_cofactors(network: Dict, cofactor_file: str) -> Dict:
     return network
 
 
-def annotate_chemical_svg(network: Dict) -> Dict:
+def annotate_chemical_svg(network: dict) -> dict:
     """Annotate chemical nodes with SVGs depiction.
 
     Parameters
@@ -768,10 +752,11 @@ def annotate_chemical_svg(network: Dict) -> Dict:
     dict
         Network annotated with SVG depictions of chemical nodes.
     """
-    from rdkit.Chem import MolFromInchi
-    from rdkit.Chem.Draw import rdMolDraw2D
-    from rdkit.Chem.AllChem import Compute2DCoords
     from urllib import parse
+
+    from rdkit.Chem import MolFromInchi
+    from rdkit.Chem.AllChem import Compute2DCoords
+    from rdkit.Chem.Draw import rdMolDraw2D
 
     for node in network["elements"]["nodes"]:
         if (
@@ -791,8 +776,8 @@ def annotate_chemical_svg(network: Dict) -> Dict:
                 svg_draft = drawer.GetDrawingText().replace("svg:", "")
                 svg = "data:image/svg+xml;charset=utf-8," + parse.quote(svg_draft)
                 node["data"]["svg"] = svg
-            except BaseException as e:
-                msg = 'SVG depiction failed from inchi: "{}"'.format(inchi)
+            except Exception as e:
+                msg = f'SVG depiction failed from inchi: "{inchi}"'
                 logging.warning(msg)
                 logging.warning("Below the RDKit backtrace...")
                 logging.warning(e)
@@ -809,7 +794,7 @@ def get_autonomous_html(ifolder, hide_side_panels=False):
     :return html_str: string, the HTML
     """
     # find and open the index file
-    html_string = open(ifolder + "/index.html", "rb").read()
+    html_string = Path(f"{ifolder}/index.html").read_bytes()
     # open and read JS files and replace them in the HTML
     js_replace = [
         "js/chroma-2.1.0.min.js",
@@ -822,7 +807,7 @@ def get_autonomous_html(ifolder, hide_side_panels=False):
         "js/viewer.js",
     ]
     for js in js_replace:
-        js_string = open(ifolder + "/" + js, "rb").read()
+        js_string = Path(f"{ifolder}/{js}").read_bytes()
         ori = b'src="' + js.encode() + b'">'
         rep = b">" + js_string
         html_string = html_string.replace(ori, rep)
@@ -832,7 +817,7 @@ def get_autonomous_html(ifolder, hide_side_panels=False):
         "css/viewer.css",
     ]
     for css_file in css_replace:
-        css_bytes = open(ifolder + "/" + css_file, "rb").read()
+        css_bytes = Path(f"{ifolder}/{css_file}").read_bytes()
         ori = (
             b'<link href="'
             + css_file.encode()
@@ -847,8 +832,8 @@ def get_autonomous_html(ifolder, hide_side_panels=False):
         html_string = html_string.replace(b"</head>", hide_panels_js + b"</head>")
 
     # replace the network
-    net_string = open(ifolder + "/network.json", "rb").read()
-    ori = b'src="' + "network.json".encode() + b'">'
+    net_string = Path(f"{ifolder}/network.json").read_bytes()
+    ori = b'src="' + b"network.json" + b'">'
     rep = b">" + net_string
     html_string = html_string.replace(ori, rep)
     return html_string

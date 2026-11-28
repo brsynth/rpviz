@@ -1,0 +1,19 @@
+[tool.ruff.lint]
+# Explicit rule set matching what the lint CI actually found and we fixed,
+# so results stay reproducible regardless of which ruff version's own
+# (quite broad, and occasionally shifting) defaults happen to be installed.
+select = [
+    "B006",                    # flake8-bugbear: mutable default argument
+    "C414",                    # flake8-comprehensions: unnecessary list() in sorted()
+    "EXE001",                  # flake8-executable: shebang present, file not executable
+    "I001",                    # isort: unsorted import block
+    "N999",                    # pep8-naming: invalid module name
+    "RUF013",                  # ruff: implicit Optional
+    "SIM103", "SIM115",        # flake8-simplify: return condition directly, open() ctx mgr
+    "W605",                    # pycodestyle: invalid escape sequence
+]
+
+[tool.ruff.lint.per-file-ignores]
+# "Viewer" is part of the public import path (`rpviz.Viewer.Viewer`); renaming
+# the module to satisfy pep8-naming would be a breaking API change.
+"rpviz/Viewer.py" = ["N999"]

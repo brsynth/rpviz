@@ -1,11 +1,10 @@
 """Test cases for the rpviz CLI module."""
 
 import json
-from typing import Dict
 from pathlib import Path
 
-import pytest
 import deepdiff
+import pytest
 
 from rpviz.__main__ import (
     __build_arg_parser,
@@ -23,22 +22,22 @@ REF_OUT_DIR = Path(__file__).resolve().parent / "outputs"
 EXCLUDE_SVG = [r"\['svg'\]"]
 
 
-def __dump_file(path: str, data: Dict) -> None:
+def __dump_file(path: str, data: dict) -> None:
     """Dump a dictionary to a file."""
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
 
 
-def __read_and_sort(path: str, skip=[]) -> list:
+def __read_and_sort(path: str, skip=()) -> list:
     with open(path, encoding="utf-8") as fh:
         lines = []
-        for line in fh.readlines():
+        for line in fh:
             if not any(skip_item in line for skip_item in skip):
                 lines.append(line.strip())
     return sorted(lines)
 
 
-def __read_multi_object_json(path: str) -> Dict:
+def __read_multi_object_json(path: str) -> dict:
     """Read a JSON-like file containing multiple JSON objects."""
     objects = {}
     with open(path, encoding="utf-8") as fh:
