@@ -223,7 +223,7 @@ def _get_reaction_labels(rxn: rpReaction) -> list:
         return rxn.get_tmpl_rxn_ids()
     else:
         return [
-            rxn.get_rule_id(),
+            rxn.get_rule_ids(),
         ]
 
 
